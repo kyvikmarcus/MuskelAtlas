@@ -1,0 +1,6 @@
+// Lagrer hele appen på telefonen, så den åpner med en gang og virker uten nett.
+const V='muskelatlas-9f7736318a',F=["app-start.js", "app.css", "app.js", "artikler.js", "demo.js", "form.js", "ikon/ikon-180.png", "ikon/ikon-192.png", "ikon/ikon-512.png", "ikon/ikon-maske.png", "index.html", "kilder.js", "kropp.bin", "kropp.js", "kropp.json", "lod.bin", "lod2.bin", "manifest.webmanifest", "muskler.js", "ny.css", "ny.js", "ovelser.js", "planer.js", "rang.js", "rom.js", "skrift/gothic-ext.woff2", "skrift/gothic.woff2", "skrift/grotesk-ext.woff2", "skrift/grotesk.woff2", "spill.js", "sprite-rom.webp", "sprite2-rom.webp", "stang.js", "tema.js", "three.js", "trening.js", "utstyr.js", "vinkler.js"];
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(['./',...F].map(u=>new Request(u,{cache:'reload'}))))));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(n=>n.startsWith('muskelatlas-')&&n!==V).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
+  e.respondWith(caches.open(V).then(async c=>await c.match(e.request.mode==='navigate'?'./':e.request,{ignoreSearch:true})||fetch(e.request)))});
