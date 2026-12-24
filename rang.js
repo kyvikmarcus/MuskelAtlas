@@ -32,7 +32,7 @@ export function grenser(id,p){const j=p.kj==='k'?1:0;return T[id][j].map(x=>(PLU
 export function plass(id,e,p){const g=grenser(id,p);if(e<g[0])return Math.max(0,e/g[0])*.999;for(let i=0;i<4;i++)if(e<g[i+1])return i+1+(e-g[i])/(g[i+1]-g[i]);return 5}
 export const nivå=x=>Math.min(5,Math.floor(x+1e-9)),del=x=>x>=5?'':['III','II','I'][Math.min(2,Math.floor((x-Math.floor(x))*3+1e-9))],trinn=x=>x==null?-1:x>=5?15:Math.floor(x*3+1e-9),tekst=x=>x==null?'Ingen rang':(NAVN[nivå(x)]+' '+del(x)).trim();
 // vekta som gir neste trinn med r repetisjoner
-export function neste(id,x,p,r=8){if(x>=5)return null;const m=(trinn(x)+1)/3,g=[0,...grenser(id,p)],i=Math.min(4,Math.floor(m+1e-9)),e=m>=5?g[5]:g[i]+(g[i+1]-g[i])*(m-i),v=e/epley(r)-(PLUSS[id]?p.kg:0),st=/anual/.test(oid[id].utstyr)||v<20?1:2.5;return{kg:Math.max(0,Math.ceil(v/st-1e-6)*st),r,til:tekst(m+1e-6),pluss:!!PLUSS[id]}}
+export function neste(id,x,p,r=8){if(x>=5)return null;const m=(trinn(x)+1)/3,g=[0,...grenser(id,p)],i=Math.min(4,Math.floor(m+1e-9)),e=m>=5?g[5]:g[i]+(g[i+1]-g[i])*(m-i),v=e/epley(r)-(PLUSS[id]?p.kg:0),st=/anual|ettlebell/.test(oid[id].utstyr)||v<20?1:2.5;return{kg:Math.max(0,Math.ceil(v/st-1e-6)*st),r,til:tekst(m+1e-6),pluss:!!PLUSS[id]}}
 /* løft: {øvelse: sett[]}. Gir plass for hver øvelse, muskel, kroppsdel og hele kroppen. */
 export function regn(løft,p){const ov={},mus={},gr={};if(!p?.kg)return{ov,mus,gr,hel:null};
   for(const id in løft){if(!T[id])continue;let b=null;for(const s of løft[id]){if(!s.r||(!s.kg&&!PLUSS[id]))continue;const e=maks(id,s,p);if(!b||e>b.e)b={e,s}}if(b)ov[id]={...b,x:plass(id,b.e,p)}}

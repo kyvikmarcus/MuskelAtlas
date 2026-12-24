@@ -138,7 +138,7 @@ export class Kropp{
   constructor(meta,buf){
     this.meta=meta;const{nv,ni,npv,npi,sc}=meta,D=pakkUt(meta,buf);
     // ledd: høyre/midt først, så venstre speil
-    this.J=[];const nr={};meta.joints.forEach(([n,p,at],i)=>{nr[n]=i;this.J.push({n,p:p?nr[p]:-1,at:v3(at)})});
+    this.J=[];this.gg={};const nr={};meta.joints.forEach(([n,p,at],i)=>{nr[n]=i;this.J.push({n,p:p?nr[p]:-1,at:v3(at)})});
     const sp=this.J.map((j,i)=>{if(Math.abs(j.at.x)<1e-6)return i;return -1});
     this.nr=nr;const m0=this.J.length;for(let i=0;i<m0;i++)if(sp[i]<0){sp[i]=this.J.length;const j=this.J[i];this.J.push({n:j.n+'V',p:sp[j.p],at:V(-j.at.x,j.at.y,j.at.z)});nr[j.n+'V']=sp[i]}
     const N=nv+npv,P=new Int16Array(N*4),Nf=new Int16Array(N*4),Se=new Uint8Array(N*4),Jx=new Uint8Array(N*4),Jw=new Uint8Array(N*4),I=new Uint32Array(ni+npi);
@@ -232,28 +232,37 @@ export class Kropp{
       const at=k=>J[nr[k+sd]].at,spq=(ax,a)=>new T3.Quaternion().setFromAxisAngle(V(ax[0],ax[1]*m,ax[2]*m).normalize(),a*RAD);
       /* arm */
       const A={...(P.arm||{}),...(sd&&P.armV||{})},a0=at('fore').clone().sub(at('arm')),L1=a0.length(),f0=at('hand').clone().sub(at('fore')),L2=f0.length();a0.normalize();f0.normalize();
-      const ch=G[nr.sp3].q,chi=ch.clone().invert(),fr=A.c?nr[A.c===1?'sp3':A.c]:-1,rot=a=>{const w=x(a).normalize();return fr<0?w:w.applyQuaternion(G[fr].q)},t=rot(A.t||[1,0,0]),e=rot(A.e||[0,0,-1]);
-      const t0=V(-m,0,0),gr=V(-.262*m,.755,.066).sub(at('hand'));
-      let u=A.u?rot(A.u):V(0,-1,0),f=A.f?rot(A.f):V(0,-1,0),nn=V(-1,0,0),Rh=new T3.Quaternion(),mål=A.h?x(A.h):null;if(mål&&fr>=0)mål.sub(J[fr].at).applyQuaternion(G[fr].q).add(G[fr].p);
-      for(let it=0;it<(mål?7:2);it++){
+      const ch=G[nr.sp3].q,chi=ch.clone().invert(),fr=A.c?nr[A.c===1?'sp3':A.c]:-1;let t;const rot=a=>{const w=x(a).normalize();return fr<0?w:w.applyQuaternion(G[fr].q)};t=rot(A.t||[1,0,0]);const e=rot(A.e||[0,0,-1]);
+      const t0=V(-m,0,0),gr=grepet(A.g,m);this.gg[sd]=A.g;gr.sub(at('hand'));
+      let u=A.u?rot(A.u):V(0,-1,0),f=A.f?rot(A.f):V(0,-1,0),nn=V(-1,0,0),Rh=new T3.Quaternion(),mål=A.h?x(A.h):null;const feil=V(),h1=V(-.98,.19*m,0).normalize(),rf=at('rad').clone().sub(at('fore')),hr=at('hand').clone().sub(at('rad'));if(mål&&fr>=0)mål.sub(J[fr].at).applyQuaternion(G[fr].q).add(G[fr].p);
+      // der hånda faktisk havner: spolebeinet ruller rundt albuebeinet når håndflaten vris
+      const faktisk=(S,u,f,t)=>S.clone().addScaledVector(u,L1).add(rf.clone().applyQuaternion(basis(f0,h1,f,nn))).add(hr.clone().applyQuaternion(basis(f0,t0,f,t))).add(gr.clone().applyQuaternion(Rh));
+      for(let it=0;it<(mål?9:A.x?6:2);it++){
         const uc=u.clone().applyQuaternion(chi),el=Math.acos(Math.max(-1,Math.min(1,-uc.y)))/RAD,sk=A.sk||[0,0];
         const løft=Math.max(0,el-25)*.11+sk[0],fram=uc.z*Math.sin(el*RAD)*13+sk[1],opp=Math.max(0,el-30)*.27;
         rel('clav'+sd,spq([0,1,0],fram).multiply(spq([0,0,-1],løft)));
         rel('scap'+sd,spq([0,1,0],fram*.35).multiply(spq([.35,0,-1],opp-løft*.5)));
         const j=nr['arm'+sd],pj=J[j].p,S=J[j].at.clone().sub(J[pj].at).applyQuaternion(G[pj].q).add(G[pj].p);
-        if(mål){const w=mål.clone().sub(gr.clone().applyQuaternion(Rh)),d=w.clone().sub(S);let D=Math.min(d.length(),(L1+L2)*.9995);D=Math.max(D,.13);d.normalize();
+        if(mål){const w=mål.clone().add(feil).sub(gr.clone().applyQuaternion(Rh)),d=w.clone().sub(S);let D=Math.min(d.length(),(L1+L2)*.9995);D=Math.max(D,.13);d.normalize();
           const c=(L1*L1+D*D-L2*L2)/(2*L1*D),b=e.clone().addScaledVector(d,-e.dot(d)).normalize();
           u=d.clone().multiplyScalar(c).addScaledVector(b,Math.sqrt(Math.max(0,1-c*c)));f=d.multiplyScalar(D).addScaledVector(u,-L1).normalize();nn=V().crossVectors(b,u).normalize()}
         else nn=akse(u.normalize(),f.normalize(),A.n?rot(A.n).multiplyScalar(-m):(()=>{const c=V().crossVectors(e,u);return A.e&&c.length()>.3?c:V(-1,0,0).applyQuaternion(V3Q(V(0,0,1).applyQuaternion(ch),u)).applyQuaternion(ch)})());
-        const h=A.hf?rot(A.hf):f.clone();Rh=basis(f0,t0,h,t);
-        if(A.w)Rh.premultiply(new T3.Quaternion().setFromAxisAngle(V().crossVectors(h,t).cross(h).normalize(),(A.w)*RAD*m));
+        // hendene holder samme bredde på stanga gjennom hele bevegelsen
+        if(A.x&&!mål){f.x+=(-A.x*m-faktisk(S,u,f,t).x)/L2;f.normalize()}
+        // vinklet grep på EZ-stang: tommelen heller tt grader ut av stangretningen
+        if(A.tt){const g=Math.sign(A.t[0]),o=V(0,f.z,-f.y).normalize(),a=A.tt*RAD;t=V(-g*m*Math.cos(a),o.y*Math.sin(a),o.z*Math.sin(a))}
+        const h=A.hf?rot(A.hf):f.clone();
+        // et fast grep ligger langs stanga: håndleddet tar opp det som mangler, inntil 34 grader
+        Rh=basis(f0,t0,h,t);const sg=Math.max(0,Math.min(1,((A.g??0)-.5)/.4));if(sg){const R2=basis(t0,f0,t,h),vri=Rh.angleTo(R2)/RAD;Rh.slerp(R2,sg*Math.min(1,34/Math.max(vri,.01)))}
+        if(A.w)Rh.premultiply(new T3.Quaternion().setFromAxisAngle(t0.clone().applyQuaternion(Rh),A.w*RAD*m));
+        if(mål)feil.copy(S).addScaledVector(u,L1).addScaledVector(f,L2).add(gr.clone().applyQuaternion(Rh)).sub(faktisk(S,u,f,t));
       }
       const h0=V(-.98,.19*m,0).normalize(),Ru=basis(a0,h0,u,nn),Rf=basis(f0,h0,f,nn),Rr=basis(f0,t0,f,t);
       // hold underarmsrotasjonen innenfor det et ledd klarer
       sett('arm'+sd,Ru);sett('armH'+sd,midt(G[nr['scap'+sd]].q,Ru,a0,m,-130));
       sett('fore'+sd,Rf);sett('foreH'+sd,mid(Ru,Rf));sett('rad'+sd,Rr);sett('radH'+sd,midt(Rf,Rr,f0,m,-250));sett('hand'+sd,Rh);
-      const g=A.g??.0,fa=[-.975,0,-.2];for(let k=2;k<6;k++)[62,72,45].forEach((a,i)=>rel(`f${k}${i+1}${sd}`,spq(fa,a*g)));
-      const tg=A.g===undefined?0:g;rel('f11'+sd,spq([0,1,0],28*tg).multiply(spq([-.72,.69,0],18*tg)));rel('f12'+sd,spq([.163,.372,.914],32*tg));rel('f13'+sd,spq([.184,.404,.896],40*tg));
+      const kl=A.kl,g=kl?-.22:A.g??0;for(let k=2;k<6;k++)GRIP[k-2].forEach((a,i)=>rel(`f${k}${i+1}${sd}`,spq([-.975,0,-.2],a*g)));
+      const tg=A.tm??(A.g===undefined?0:g),T=kl?[-13,9,27,3,-7]:[-16,19,-5,24,24].map(a=>a*tg);rel('f11'+sd,spq([1,0,0],T[0]).multiply(spq([0,1,0],T[1])).multiply(spq([0,0,1],T[2])));rel('f12'+sd,spq([.163,.372,.914],T[3]));rel('f13'+sd,spq([.184,.404,.896],T[4])); // kl: klypegrep, strake fingre mot tommelen
       /* bein */
       const B={...(P.bein||{b:[.11,.075]}),...(sd&&P.beinV||{})},th=at('shin').clone().sub(at('thigh')),l1=th.length(),sh=at('foot').clone().sub(at('shin')),l2=sh.length();th.normalize();sh.normalize();
       const hj=nr['thigh'+sd],HP=J[hj].at.clone().sub(J[0].at).applyQuaternion(G[0].q).add(G[0].p),k=x(B.k||[Math.tan((B.o??8)*RAD),0,1]).normalize();
@@ -272,8 +281,12 @@ export class Kropp{
     this.opp();
   }
   punkt(ledd,lok){const g=this.G[this.nr[ledd]],j=this.J[this.nr[ledd]];return (lok?v3(lok).sub(j.at):V()).applyQuaternion(g.q).add(g.p)}
-  grep(v){const m=v?-1:1,n=v?'handV':'hand';return{p:this.punkt(n,[-.262*m,.755,.066]),t:V(-m,0,0).applyQuaternion(this.G[this.nr[n]].q),q:this.G[this.nr[n]].q}}
+  grep(v){const m=v?-1:1,n=v?'handV':'hand';return{p:this.punkt(n,grepet(this.gg[v?'V':''],m).toArray()),t:V(-m,0,0).applyQuaternion(this.G[this.nr[n]].q),q:this.G[this.nr[n]].q}}
 }
+// hvor mye hvert fingerledd bøyes for å ligge rundt en stang på 29 mm (peke-, lang-, ring- og lillefinger), regnet ut fra huden på hånda
+const GRIP=[[72,42,68],[72,80,68],[68,86,50],[44,92,24]];
+// midten av det hånda holder: i en lukket hånd ligger stanga mot håndflaten, i en åpen hånd litt lenger ut
+function grepet(g,m){const a=Math.max(0,Math.min(1,((g??0)-.2)/.3));return V(-.262*m,.755+.037*a,.066-.0043*a)}
 // lite støyfelt som ligger på skjermkortet og kan gjentas i alle retninger
 // tilfeldig støy i tre dimensjoner: r er verdien, gba er stigningen langs hver akse
 function stoy(){const n=48,v=new Uint8Array(n**3),d=new Uint8Array(n**3*4);let s=7;for(let i=0;i<v.length;i++){s=Math.imul(s^s>>>15,2246822519)+0x9e3779b9|0;v[i]=((s^s>>>13)>>>0)%256}
