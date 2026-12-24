@@ -1,6 +1,8 @@
 // Gjør nettsiden til en app: virker uten nett, og viser hvordan du legger den på startsiden.
 (()=>{
   const app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,iphone=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  // ny versjon tas i bruk med en gang den er lastet ned, men aldri midt i en økt
+  if('serviceWorker'in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{const bytt=()=>{if(!/^#(okt|d-|plan-)/.test(location.hash)){removeEventListener('hashchange',bytt);location.reload()}};addEventListener('hashchange',bytt);bytt()},{once:true});
   if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(e=>console.warn(e));
   if(app)navigator.storage?.persist?.().catch(()=>{});
   document.addEventListener('gesturestart',e=>e.preventDefault());
