@@ -165,7 +165,7 @@ export class Kropp{
     // egen geometri med samme tabeller: tegner bare de valgte musklene en gang til
     const sg=this.sgeo=new T3.BufferGeometry();sg.setIndex(g.index);for(const n in g.attributes)sg.setAttribute(n,g.attributes[n]);
     const sm=mat(SFS,VS,{transparent:true,depthWrite:false,depthFunc:T3.GreaterDepth,side:T3.FrontSide,blending:T3.AdditiveBlending});this.spok=new T3.Mesh(sg,[sm]);this.spok.renderOrder=2;this.spok.frustumCulled=false;
-    this.G=this.J.map(()=>({q:new T3.Quaternion(),p:V()}));
+    this.skyggeting=new T3.Group();this.G=this.J.map(()=>({q:new T3.Quaternion(),p:V()}));
     this.hvile();
   }
   tema(t){this.u.ekte.value=t.ny?1:0;for(const n of['fA','fB','om0','om1','hinne','gulvA','gulvB','gulvL'])this.u[n].value.set(...t[n])}
@@ -196,7 +196,7 @@ export class Kropp{
     // står figuren stille, trenger ikke lyset og skyggen nye beregninger før kameraet har flyttet seg litt
     const f=this.sf,ro=this.pose+'|'+r.toFixed(3)+'|'+skygge+midt.y.toFixed(3);if(f&&f.ro===ro&&Math.abs(az-f.az)<.03)return;this.sf={ro,az};const u=this.u,d=(x,y,z)=>{const c=Math.cos(az),s=Math.sin(az);return V(x*c+z*s,y,-x*s+z*c).normalize()};
     u.lys1.value.copy(d(-.55,.80,.72));u.kantA.value.copy(d(-.86,.12,-.42));u.kantB.value.copy(d(.88,.22,-.40));u.skyggePaa.value=skygge?1:0;if(!skygge)return;
-    if(!this.srt){this.srt=new T3.WebGLRenderTarget(1024,1024,{depthTexture:new T3.DepthTexture(1024,1024,T3.UnsignedIntType)});this.srt.depthTexture.compareFunction=T3.LessEqualCompare;this.srt.depthTexture.magFilter=this.srt.depthTexture.minFilter=T3.LinearFilter;this.sk=new T3.OrthographicCamera();this.ss=new T3.Scene();this.sm=new T3.Mesh(this.dgeo,this.dmat);this.sm.frustumCulled=false;this.ss.add(this.sm)}
+    if(!this.srt){this.srt=new T3.WebGLRenderTarget(1024,1024,{depthTexture:new T3.DepthTexture(1024,1024,T3.UnsignedIntType)});this.srt.depthTexture.compareFunction=T3.LessEqualCompare;this.srt.depthTexture.magFilter=this.srt.depthTexture.minFilter=T3.LinearFilter;this.sk=new T3.OrthographicCamera();this.ss=new T3.Scene();this.sm=new T3.Mesh(this.dgeo,this.dmat);this.sm.frustumCulled=false;this.ss.add(this.sm,this.skyggeting)}
     const k=this.sk;k.left=k.bottom=-r;k.right=k.top=r;k.near=.1;k.far=r*2+2.2;k.position.copy(midt).addScaledVector(u.lys1.value,r+1.1);k.lookAt(midt);k.updateProjectionMatrix();k.updateMatrixWorld();this.lys.multiplyMatrices(k.projectionMatrix,k.matrixWorldInverse);
     u.skygge.value=null;const før=renderer.getRenderTarget();renderer.setRenderTarget(this.srt);renderer.clear();renderer.render(this.ss,k);renderer.setRenderTarget(før);u.skygge.value=this.srt.depthTexture}
   farge(id,rgb,{a=1,glod=0,bul=0,hol=0,side=-1}={}){const s=this.sid[id];if(s==null)return;const t=this.S[s].t;
@@ -244,14 +244,14 @@ export class Kropp{
         if(mål){const w=mål.clone().sub(gr.clone().applyQuaternion(Rh)),d=w.clone().sub(S);let D=Math.min(d.length(),(L1+L2)*.9995);D=Math.max(D,.13);d.normalize();
           const c=(L1*L1+D*D-L2*L2)/(2*L1*D),b=e.clone().addScaledVector(d,-e.dot(d)).normalize();
           u=d.clone().multiplyScalar(c).addScaledVector(b,Math.sqrt(Math.max(0,1-c*c)));f=d.multiplyScalar(D).addScaledVector(u,-L1).normalize();nn=V().crossVectors(b,u).normalize()}
-        else{nn=V().crossVectors(u,f);if(nn.length()<.2)nn=V().crossVectors(e,u);nn.normalize()}
+        else nn=akse(u.normalize(),f.normalize(),A.n?rot(A.n).multiplyScalar(-m):(()=>{const c=V().crossVectors(e,u);return A.e&&c.length()>.3?c:V(-1,0,0).applyQuaternion(V3Q(V(0,0,1).applyQuaternion(ch),u)).applyQuaternion(ch)})());
         const h=A.hf?rot(A.hf):f.clone();Rh=basis(f0,t0,h,t);
         if(A.w)Rh.premultiply(new T3.Quaternion().setFromAxisAngle(V().crossVectors(h,t).cross(h).normalize(),(A.w)*RAD*m));
       }
       const h0=V(-.98,.19*m,0).normalize(),Ru=basis(a0,h0,u,nn),Rf=basis(f0,h0,f,nn),Rr=basis(f0,t0,f,t);
       // hold underarmsrotasjonen innenfor det et ledd klarer
-      sett('arm'+sd,Ru);const pq=G[nr['scap'+sd]].q;sett('armH'+sd,mid(pq,Ru));
-      sett('fore'+sd,Rf);sett('foreH'+sd,mid(Ru,Rf));sett('rad'+sd,Rr);sett('radH'+sd,mid(Rf,Rr));sett('hand'+sd,Rh);
+      sett('arm'+sd,Ru);sett('armH'+sd,midt(G[nr['scap'+sd]].q,Ru,a0,m,-130));
+      sett('fore'+sd,Rf);sett('foreH'+sd,mid(Ru,Rf));sett('rad'+sd,Rr);sett('radH'+sd,midt(Rf,Rr,f0,m,-250));sett('hand'+sd,Rh);
       const g=A.g??.0,fa=[-.975,0,-.2];for(let k=2;k<6;k++)[62,72,45].forEach((a,i)=>rel(`f${k}${i+1}${sd}`,spq(fa,a*g)));
       const tg=A.g===undefined?0:g;rel('f11'+sd,spq([0,1,0],28*tg).multiply(spq([-.72,.69,0],18*tg)));rel('f12'+sd,spq([.163,.372,.914],32*tg));rel('f13'+sd,spq([.184,.404,.896],40*tg));
       /* bein */
@@ -259,12 +259,12 @@ export class Kropp{
       const hj=nr['thigh'+sd],HP=J[hj].at.clone().sub(J[0].at).applyQuaternion(G[0].q).add(G[0].p),k=x(B.k||[Math.tan((B.o??8)*RAD),0,1]).normalize();
       let bu,bf,bn,Rfo,Rto;
       if(B.b||B.a){
-        const yaw=spq([0,1,0],-(B.o??8)),pit=spq([1,0,0],B.p||0);Rfo=yaw.clone().multiply(pit);if(B.fv)Rfo=Q(B.fv[0],B.fv[1]*-m,B.fv[2]*-m);
+        const yaw=spq([0,1,0],-(B.o??8)),pit=spq([1,0,0],B.p||0);Rfo=yaw.clone().multiply(pit);if(B.fv){Rfo=Q(B.fv[0],B.fv[1]*-m,B.fv[2]*-m);if(B.fy)Rfo.multiply(spq([0,1,0],-B.fy))}
         let an;if(B.a)an=x(B.a);else{const ball=x([B.b[0],.02+(B.y||0),B.b[1]]);an=ball.clone().add(at('foot').clone().sub(at('toes')).applyQuaternion(Rfo))}
         Rto=(B.p||0)>0&&!B.a?yaw:Rfo;
         const d=an.sub(HP);let D=Math.min(d.length(),(l1+l2)*.9995);d.normalize();const c=(l1*l1+D*D-l2*l2)/(2*l1*D),b=k.clone().addScaledVector(d,-k.dot(d)).normalize();
         bu=d.clone().multiplyScalar(c).addScaledVector(b,Math.sqrt(Math.max(0,1-c*c)));bf=d.multiplyScalar(D).addScaledVector(bu,-l1).normalize();bn=V().crossVectors(b,bu).normalize();
-      }else{bu=x(B.u).normalize();bf=x(B.f).normalize();bn=V().crossVectors(bu,bf);if(bn.length()<.12||bn.dot(V().crossVectors(k,bu))<0&&bn.length()<.35)bn=V().crossVectors(k,bu);bn.normalize()}
+      }else{bu=x(B.u).normalize();bf=x(B.f).normalize();bn=akse(bu,bf,V(1,0,0).applyQuaternion(G[0].q))}
       const k0=V(1,0,0),Rt=basis(th,k0,bu,bn),Rs=basis(sh,k0,bf,bn);
       if(!Rfo){Rfo=Rs.clone().multiply(spq([1,0,0],B.an||0)).multiply(spq([0,0,-1],B.inv||0));Rto=Rfo.clone().multiply(spq([1,0,0],B.te||0))}
       sett('thigh'+sd,Rt);sett('thighH'+sd,mid(G[0].q,Rt));sett('shin'+sd,Rs);sett('shinH'+sd,mid(Rt,Rs));sett('foot'+sd,Rfo);sett('toes'+sd,Rto);
@@ -279,6 +279,11 @@ export class Kropp{
 function stoy(){const n=48,v=new Uint8Array(n**3),d=new Uint8Array(n**3*4);let s=7;for(let i=0;i<v.length;i++){s=Math.imul(s^s>>>15,2246822519)+0x9e3779b9|0;v[i]=((s^s>>>13)>>>0)%256}
   const w=[1,n,n*n];for(let i=0;i<v.length;i++){d[i*4]=v[i];for(let a=0;a<3;a++){const c=(i/w[a]|0)%n,p=i+((c+1)%n-c)*w[a],m=i+((c+n-1)%n-c)*w[a];d[i*4+1+a]=Math.round((v[p]-v[m])/4+127.5)}}
   const t=new T3.Data3DTexture(d,n,n,n);t.format=T3.RGBAFormat;t.wrapS=t.wrapT=t.wrapR=T3.RepeatWrapping;t.minFilter=T3.LinearMipmapLinearFilter;t.magFilter=T3.LinearFilter;t.generateMipmaps=true;t.unpackAlignment=1;t.needsUpdate=true;return t}
+const V3Q=(a,b)=>new T3.Quaternion().setFromUnitVectors(a,b);
+// leddaksen i kne og albue. Er leddet bøyd, gir de to knoklene aksen. Er det nesten strakt, er den aksen bare støy, og da brukes retningen kroppen tilsier (n).
+function akse(u,f,n){const h=n.clone().addScaledVector(u,-n.dot(u)).normalize(),c=V().crossVectors(u,f),l=c.length(),x=Math.max(0,Math.min(1,(l-.10)/.34)),w=c.dot(h)<0&&l<.35?0:x*x*(3-2*x);return w>0?h.lerp(c.divideScalar(l||1),w).normalize():h}
+// halvveis mellom to stillinger, men med vridningen rundt knokkelen (akse x) holdt i ett vindu fra «fra» og 360 grader opp, så huden ikke hopper til motsatt side
+function midt(a,b,x,m,fra){const r=a.clone().invert().multiply(b),t=2*Math.atan2(r.x*x.x+r.y*x.y+r.z*x.z,r.w)*m/RAD,s=Math.floor((t-fra)/360)%2?-1:1;return new T3.Quaternion(a.x+s*b.x,a.y+s*b.y,a.z+s*b.z,a.w+s*b.w).normalize()}
 function mid(a,b){return a.clone().slerp(b,.5)}
 function basis(a0,b0,a,b){const f=(a,b)=>{const y=b.clone().addScaledVector(a,-a.dot(b));if(y.lengthSq()<1e-6)y.set(a.y,-a.x,.1).addScaledVector(a,-(a.y*a.x-a.x*a.y+.1*a.z));y.normalize();const z=V().crossVectors(a,y);return new T3.Matrix4().makeBasis(a,y,z)};
   return new T3.Quaternion().setFromRotationMatrix(f(a,b).multiply(f(a0,b0).transpose()))}

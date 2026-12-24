@@ -2,7 +2,7 @@
 // Lyset regnes ut fra avstanden til listene (ingen lyskart), og gulvet speiler listene ved å følge strålen til veggen.
 import*as THREE from'./three.js';
 const HV=3.4,TAK=2.95,GULV=-.066;           // halv bredde, takhøyde, gulvhøyde
-const LYS=`
+export const LYS=`
 uniform vec3 led1,led2,ledH,base;uniform highp sampler3D stoy;uniform float pa,tid,puls,rest;uniform float ringR;uniform vec4 bolgeR;
 const float HV=${HV.toFixed(2)},TAK=${TAK.toFixed(2)},GU=${GULV.toFixed(3)};
 float T(vec3 p){return texture(stoy,p).r;}

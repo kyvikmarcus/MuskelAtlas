@@ -16,7 +16,7 @@ const fart_={},fjaer=(o,n,til,w,dt,i=n)=>{const x=o[n]-til,v=fart_[i]||0,e=Math.
 /* ---------- 3D ---------- */
 function bygg3d(){
   ren=new THREE.WebGLRenderer({canvas:$('c'),antialias:false,alpha:true,powerPreference:'high-performance'});ren.setClearColor(0,0);ren.outputColorSpace=THREE.LinearSRGBColorSpace;etter=glødkjede();
-  cam=new THREE.PerspectiveCamera(30,1,.05,30);sc=new THREE.Scene();sc.add(k.mesh,k.speil);U=new Utstyr(k);sc.add(U.g);
+  cam=new THREE.PerspectiveCamera(30,1,.05,30);sc=new THREE.Scene();sc.add(k.mesh,k.speil);rom=new Rom(k.u.stoy);U=new Utstyr(k,rom.u);sc.add(U.g);
   spok=k.spok;sc.add(spok);
   gulv=new THREE.Group();const neon=(c,o=1)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:o===1}),ring=(r,t,m,bue=Math.PI*2)=>{const x=new THREE.Mesh(new THREE.TorusGeometry(r,t,6,120,bue),m);x.rotation.x=-Math.PI/2;return x};
   const sokkel=new THREE.Mesh(new THREE.CylinderGeometry(.66,.70,.06,96,1,true),new THREE.MeshBasicMaterial({color:0x050c1c}));sokkel.position.y=-.035;
@@ -37,7 +37,7 @@ function bygg3d(){
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));stov=new THREE.Points(g,new THREE.PointsMaterial({color:0xa9c8ff,size:.006,transparent:true,opacity:.55,depthWrite:false}));sc.add(stov);
   spor=[0,1].map(()=>{const l=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.9}));sc.add(l);return l});
   prikk=[0,1].map(()=>{const l=new THREE.Mesh(new THREE.SphereGeometry(.014,12,8),new THREE.MeshBasicMaterial({color:0xffffff}));sc.add(l);return l});
-  rom=new Rom(k.u.stoy);etter.bak(rom.g,sc);sc.add(rom.skilt);kvalitet(kval);document.body.classList.add('k3');F.skilt.vis=visSkilt;tema3d();
+  etter.bak(rom.g,sc);sc.add(rom.skilt);kvalitet(kval);document.body.classList.add('k3');F.skilt.vis=visSkilt;tema3d();
   new ResizeObserver(størrelse).observe($('scene'));størrelse();
 }
 // det nye designet: rommet rundt figuren, en videre linse og et LED-skilt i stedet for bokstaver i siden
@@ -47,7 +47,7 @@ const trangt=()=>iokt&&$('scene').clientHeight<250;
 function visSkilt(t,type,liten){skiltT=type;if(!rom)return;if(type==='gruppe')t='';rom.skilt.visible=!rundt&&!!(t||liten)&&!trangt();if(rom.skilt.visible)rom.skriv(t,liten,type==='rep'||type==='okt'?C.nå().prove[2]:C.nå().skilt,!type&&v==='kropp');skitten=true}
 // skiltet tegnes på nytt når skriften er lastet ned
 const skiltskrift=()=>document.fonts?.load('700 100px '+(rom?.font||'"Science Gothic"'),'Øvelser').then(()=>{if(rom&&C.ny()){rom.nk='';visSkilt(...F.skilt.nå)}}).catch(()=>{});
-const SKILT={'':[.86,.425],side:[.50,.095,-.21],vinkel:[.40,.13,-.27],rep:[.92,.14],okt:[.46,.13,-.26]};let sideX=0;
+const SKILT={'':[.86,.425],side:[.50,.095,-.21],vinkel:[.36,.225,-.27],rep:[.92,.14],okt:[.46,.13,-.26]};let sideX=0;
 function tema3d(){const t=C.nå(),ny=C.ny();rom.g.visible=ny;etter.film.value=ny?1:0;rom.font=getComputedStyle(document.documentElement).getPropertyValue('--tall')||'sans-serif';rom.nk='';if(ny){rom.tema(t);visSkilt(...F.skilt.nå);skiltskrift()}for(const b of gulv.buer)b.visible=!ny;stov.visible=true;stov.material.opacity=ny?.30:.55;stov.material.size=ny?.0045:.006;k.tema(t);U.tema(t);gulv.tema(t);skitten=true}
 function sporfarge(s){const n=new THREE.Color(C.nå().neon),a=s.geometry.attributes.color;for(let j=0;j<a.count;j++){const q=j/(a.count-1);a.setXYZ(j,n.r*.6+(1-n.r*.6)*q,n.g*.6+(1-n.g*.6)*q,n.b*.6+(1-n.b*.6)*q)}a.needsUpdate=true}
 /* kvaliteten senkes ett trinn om gangen hvis bildene kommer for sakte, og trinnet huskes i noen dager */
@@ -57,7 +57,7 @@ function størrelse(){if(!ren)return;const b={width:$('scene').clientWidth,heigh
 let navH=94;const midten=(id,s)=>{const i=(k.ns*2+k.sid[id]*2+s)*4;return new THREE.Vector3(k.st[i],k.st[i+1],k.st[i+2])};
 const avstand=(r)=>r/Math.sin(HF())/Math.min(1,cam.aspect*1.12);
 let vifte,pekere,ramme=null,skyggeOn=true;const midtS=new THREE.Vector3();
-function passInn(){if(!ramme)return;if(rundt&&ov?.boks){const b=ov.boks,w=Math.hypot(b.x,b.z),p=ov.nær?.05:.10;mål.t.copy(b.m);mål.d=Math.max((b.y+p)/.74,(w*.94+p)/Math.min(1.1,cam.aspect))/Math.tan(HF());mål.t.y-=mål.d*Math.tan(HF())*.06;return}if(iokt&&ov?.boks)return oktKamera();mål.t.copy(ramme.t);mål.d=v==='kropp'||varme||v==='liste'?Math.max((C.ny()?v==='kropp'?1.24:1.03:varme?1.03:1.2)/Math.tan(HF()),.50/Math.tan(HF())/cam.aspect):avstand(ramme.r)}
+function passInn(){if(!ramme)return;if(rundt&&ov?.boks){const b=ov.boks,w=Math.hypot(b.x,b.z),p=ov.nær?.05:.10;mål.t.copy(b.m);mål.d=Math.max((b.y+p)/.74,(w*1.08+p)/Math.min(1.1,cam.aspect))/Math.tan(HF());mål.t.y-=mål.d*Math.tan(HF())*.06;return}if(iokt&&ov?.boks)return oktKamera();mål.t.copy(ramme.t);mål.d=v==='kropp'||varme||v==='liste'?Math.max((C.ny()?v==='kropp'?1.24:1.03:varme?1.03:1.2)/Math.tan(HF()),.50/Math.tan(HF())/cam.aspect):avstand(ramme.r)}
 // kameraet i økta: hele bevegelsen skal synes i feltet over panelet
 function oktKamera(){const b=ov.boks,w=Math.abs(Math.cos(ov.az*R))*b.x+Math.abs(Math.sin(ov.az*R))*b.z,p=ov.nær?.05:.08,H=$('scene').clientHeight,tak=66/Math.max(H,200);mål.d=Math.max((b.y+p)/(1-tak),(w+p)/cam.aspect)/Math.tan(HF())+w*.45;mål.t.copy(b.m);mål.t.y+=mål.d*Math.tan(HF())*tak*.8}
 /* ---------- gnister og trykkbølge når et sett er gjort ---------- */
@@ -69,6 +69,7 @@ function effekt(st=1){navigator.vibrate?.(st>1?[25,40,25,40,70]:18);demo.lydpå(
   for(const r of g.ri)r.material.color.copy(col);k.støt(kilder[0]);if(C.ny())rom.blink(.6+st*.3);fart_.d=-1.6-st*.8;skitten=true}
 function gnistSteg(dt){const g=gnist;if(!g||!g.t)return;g.t+=dt;const a=g.geometry.attributes.position.array,d=Math.exp(-dt*2.2);for(let i=0;i<a.length;i+=3){for(let j=0;j<3;j++){a[i+j]+=g.v[i+j]*dt;g.v[i+j]*=d}g.v[i+1]-=dt*2.4;if(a[i+1]<.01){a[i+1]=.01;g.v[i+1]*=-.4}}g.geometry.attributes.position.needsUpdate=true;const x=g.t/1.7;g.material.opacity=Math.max(0,1-x*x);
   g.ri.forEach((r,i)=>{const y=Math.max(0,(g.t-i*.14)/.9);r.visible=y>0&&y<1&&(i===0||g.st>1);r.scale.setScalar(.3+1.9*(1-(1-y)**3));r.material.opacity=(1-y)*.9});if(x>=1){g.t=0;g.visible=false}}
+const FORAN=(l=>({psoas:l,iliacus:l}))(['transversus','obl_indre','obl_ytre','rectus_abd','diafragma','linea']); // det som må bort for at muskelen skal synes forfra
 // et rolig, nøytralt hode som følger lysstyrken til resten av kroppen
 const HODE=(c,t)=>{const d=Math.max(...c);if((d-Math.min(...c))/d<.35)return c.map(q=>q*1.06+.02);return t.hinne.map((q,j)=>(q*.40+[.30,.17,.15][j]*.5)*Math.min(1,d*2.2))};
 function farger(){
@@ -81,7 +82,7 @@ function farger(){
     if(s.t==='e'||s.t==='v'){const p=ø?t.ny:s.t==='e'?fjes&&!isoler:L<1&&!(isoler&&valgt);k.farge(i,s.t==='e'?[1,1,1]:(i==='fascie'?t.mus.map((q,j)=>q*.42+t.sene[j]*.16):t.mus.map((q,j)=>q*.72+t.sene[j]*(i==='nese'?.15:.24))).map(q=>q*(ø||valgt?.6:1)),{a:p?1:0});continue}
     if(ø&&!t.ny&&ANSIKT.includes(i)){k.farge(i,[0,0,0],{a:0});continue}
     if(s.t==='b'){k.farge(i,valgt&&!ø&&!isoler?t.beinD:t.bein,{a:i==='tenner'&&(ø?t.ny:L<1&&!(isoler&&valgt))?0:1});continue} // tennene skjules bak lukkede lepper
-    const syn=s.lag>=L&&L<3&&(s.lag<2||L>0||i===valgt||pr?.has(i)||sek?.has(i)||varme?.[i])&&!(isoler&&!ø&&valgt&&i!==valgt)?1:0; // det innerste laget er helt dekket når det ytterste vises
+    const syn=!(!ø&&FORAN[valgt]?.includes(i))&&s.lag>=L&&L<3&&(s.lag<2||L>0||i===valgt||pr?.has(i)||sek?.has(i)||varme?.[i])&&!(isoler&&!ø&&valgt&&i!==valgt)?1:0; // det innerste laget er helt dekket når det ytterste vises
     if(s.t==='t'){const q=valgt&&!ø?t.seneD:t.sene;k.farge(i,i==='it_band'?q.map((x,j)=>x*.6+t.mus[j]*.1):q,{a:syn});continue}
     if(ø)k.farge(i,pr.has(i)?t.pr:sek.has(i)?t.sek:t.ov,{a:syn,glod:pr.has(i)?.55:sek.has(i)?.3:0,bul:pr.has(i)?1:sek.has(i)?.5:0});
     else if(i===valgt)k.farge(i,t.pr,{glod:.34,bul:.6});
@@ -146,7 +147,7 @@ function tegn(nå){
   else if(bruk&&valgt){if(!rolig)t=(t+dt)%SUM;const[q]=takt(bruk,t);k.still(stilling(bruk,q));U.oppdater();k.u.fase.value=q}
   else k.u.fase.value=valgt?.5+.5*Math.sin(nå/600):0;
   const T_=rolig?0:nå/1000;gnistSteg(dt);k.steg(rolig?9:dt,T_);stov.rotation.y=T_*.04;stov.position.y=Math.sin(T_*.3)*.06;
-  const c=Math.cos(kam.el*R),az=(kam.az+(rolig||varme||rundt?0:v==='ark'?Math.sin(T_*.55)*7:rørt?0:Math.sin(T_*.45)*9)*vugg)*R;cam.position.set(kam.t.x+Math.sin(az)*c*kam.d,Math.min(C.ny()&&!rundt?2.8:99,Math.max(.03,kam.t.y+Math.sin(kam.el*R)*kam.d)),kam.t.z+Math.cos(az)*c*kam.d);cam.lookAt(kam.t);{const til=C.ny()&&(v==='liste'||varme&&!iokt)?.23*Math.min(1,cam.aspect):0;sideX+=(til-sideX)*(rolig?1:1-Math.exp(-dt*4));if(Math.abs(sideX)>.001)cam.translateX(-sideX*kam.d)}gulv.visible=cam.position.y>.05;{const g=ov&&!ov.nær||bruk?1.6:1;gulv.scale.setScalar(g);rom.u.ringR.value=.71*g;k.u.skiveR.value=.655*g}{const bunn=kam.t.y-Math.tan(cam.fov*R/2)*kam.d*1.08*Math.cos(kam.el*R)-Math.sin(Math.max(0,kam.el)*R)*.7;gulv.visible&&=bunn<.12||C.ny();k.speil.visible=speilOn&&gulv.visible&&k.sv==null;k.speilet(!!(ov||bruk)||kam.el>18);k.fin(kam.d*Math.tan(cam.fov*R/2)<.95)}if(rom.g.visible){const s=SKILT[!skiltT&&v!=='kropp'?'side':skiltT]||SKILT[''];rom.u.rest.value=T.hvileDel();rom.steg(rolig?9:dt,T_,cam,kam.t,az,s[0],s[1],s[2]||0,sideX*kam.d)}$('bak').style.transform=v==='kropp'||demo.paa?`translate3d(${(-Math.sin(az-Math.round(az/Math.PI)*Math.PI)*12).toFixed(1)}px,${((kam.el-mål.el)*1.2).toFixed(1)}px,0)`:'';for(const b of gulv.buer)b.rotation.z=T_*b.fart+b.fart*20;skann.visible=k.sv!=null;if(k.sv!=null)skann.position.y=k.sv;k.belys(ren,az,ov?midtS.copy(ramme.t):midtS.set(0,.88,0),ov?Math.max(1.05,ramme.r*1.05):1.02,skyggeOn);etter.tegn(sc,cam,romNytt(nytt));{const s=$('scene');pekere.oppdater(cam,az,lag,v==='kropp'&&!rundt&&kam.d<mål.d*1.12+.2&&mål.d>(C.ny()?1.9:3.4)&&k.sv==null,s.clientWidth,s.clientHeight,navH+84)}
+  const c=Math.cos(kam.el*R),az=(kam.az+(rolig||varme||rundt?0:v==='ark'?Math.sin(T_*.55)*7:rørt?0:Math.sin(T_*.45)*9)*vugg)*R;cam.position.set(kam.t.x+Math.sin(az)*c*kam.d,Math.min(C.ny()&&!rundt?2.8:99,Math.max(.03,kam.t.y+Math.sin(kam.el*R)*kam.d)),kam.t.z+Math.cos(az)*c*kam.d);cam.lookAt(kam.t);{const til=C.ny()&&(v==='liste'||varme&&!iokt)?.23*Math.min(1,cam.aspect):0;sideX+=(til-sideX)*(rolig?1:1-Math.exp(-dt*4));if(Math.abs(sideX)>.001)cam.translateX(-sideX*kam.d)}gulv.visible=cam.position.y>.05;{const g=ov&&!ov.nær||bruk?1.6:1;gulv.scale.setScalar(g);rom.u.ringR.value=.71*g;k.u.skiveR.value=.655*g}{const bunn=kam.t.y-Math.tan(cam.fov*R/2)*kam.d*1.08*Math.cos(kam.el*R)-Math.sin(Math.max(0,kam.el)*R)*.7;gulv.visible&&=bunn<.12||C.ny();k.speil.visible=speilOn&&gulv.visible&&k.sv==null;U.visSpeil(k.speil.visible);k.speilet(!!(ov||bruk)||kam.el>18);k.fin(kam.d*Math.tan(cam.fov*R/2)<.95)}if(rom.g.visible){const s=skiltT==='vinkel'&&ov?.skilt||SKILT[!skiltT&&v!=='kropp'?'side':skiltT]||SKILT[''];rom.u.rest.value=T.hvileDel();rom.steg(rolig?9:dt,T_,cam,kam.t,az,s[0],s[1],s[2]||0,sideX*kam.d)}$('bak').style.transform=v==='kropp'||demo.paa?`translate3d(${(-Math.sin(az-Math.round(az/Math.PI)*Math.PI)*12).toFixed(1)}px,${((kam.el-mål.el)*1.2).toFixed(1)}px,0)`:'';for(const b of gulv.buer)b.rotation.z=T_*b.fart+b.fart*20;skann.visible=k.sv!=null;if(k.sv!=null)skann.position.y=k.sv;k.belys(ren,az,ov?midtS.copy(ramme.t):midtS.set(0,.88,0),ov?Math.max(1.05,ramme.r*1.05):1.02,skyggeOn);etter.tegn(sc,cam,romNytt(nytt));{const s=$('scene');pekere.oppdater(cam,az,lag,v==='kropp'&&!rundt&&kam.d<mål.d*1.12+.2&&mål.d>(C.ny()?1.9:3.4)&&k.sv==null,s.clientWidth,s.clientHeight,navH+84)}
   // senk oppløsningen hvis telefonen sliter
   if(rå>23&&rå<400)treg++;else treg=Math.max(0,treg-.6);if(treg>45&&kval<4){treg=0;kvalitet(kval+1);try{localStorage.setItem('ma-kval',JSON.stringify({n:kval,d:Date.now()}))}catch{}}
 }
@@ -191,6 +192,9 @@ function velgStr(id,sd){if(M[id]){side=sd;if(!rolig&&!ov){k.støt(midten(id,sd))
 /* ---------- sider ---------- */
 const el=(n,tx,kl,att)=>{const x=document.createElement(n);if(tx!=null)x.append(...[].concat(tx));if(kl)x.className=kl;for(const a in att)x.setAttribute(a,att[a]);return x};
 const KOL=16,ARK=103,bilde=(o,nr)=>{const n2=o.i>=ARK,b=el('span',null,'tb'+(n2?' to':''),{'aria-hidden':'true'}),rader=Math.ceil((n2?O.length-ARK:ARK)*2/KOL);if(nr)b.append(el('span',nr,'nr'));for(const q of[1,0]){const i=(o.i-(n2?ARK:0))*2+q,x=el('i');x.style.backgroundPosition=`${i%KOL/(KOL-1)*100}% ${(i/KOL|0)/(rader-1)*100}%`;b.append(x)}return b};T.hjelp.bilde=id=>bilde(oid[id]);
+/* Bilde av hver muskel (muskler.webp, laget med verktoy/s3_muskler.js): 10 per rad, i samme rekkefølge som muskler.js */
+const MNR=Object.keys(M),mbilde=id=>{const i=MNR.indexOf(id),x=el('span',null,'mb',{'aria-hidden':'true'});x.style.backgroundPosition=`${i%10/9*100}% ${(i/10|0)/(Math.ceil(MNR.length/10)-1)*100}%`;return x};
+const mflis=(id,tx,c='',rm)=>el('a',[mbilde(id),rm||'',el('b',M[id].n),el('small',tx)],'mfl '+c,{href:'#m-'+url(id)});
 const STYRKE={V:3,S:2,E:2,O:3,M:2,A:1},merke=ty=>el('span',[el('i',[1,2,3].map(n=>el('u',null,n<=STYRKE[ty]?'p':'')),null,{'aria-hidden':'true'}),BEV[ty]],'bev '+(ty==='V'?'V':''));
 const plate=(o,nr,tx,ty)=>el('a',[bilde(o,nr),el('h3',o.navn),el('p',tx),merke(ty)],'plate',{href:'#o-'+url(o.id)});
 const under=(o,sam)=>sam?`${o.sosken.length} varianter`:o.prim.slice(0,2).map(i=>M[i].n).join(', ');
@@ -207,18 +211,17 @@ const variantrad=o=>o.fam?el('div',o.sosken.map(i=>el('a',oid[i].vn,null,{href:'
 const kilde=n=>{const s=K[n];return el('li',[el('a',s.n,null,{href:s.u,target:'_blank',rel:'noopener'}),' ',merke(s.t),el('p',s.f),C.ny()?el('a','Se mer om studien','tilmag',{href:'#f-'+n}):''],'kilde')};
 function muskelark(m){const a=$('ark');if(C.ny())return muskelarkNy(m,a);const uk=T.settUka(valgt);a.replaceChildren(el('h1',m.n),el('p',m.l,'latin'),el('p',m.i),T.rangFor(valgt)||'',...(m.x?[]:[el('div',[el('div',[el('b',uk.toLocaleString('nb-NO')),el('span',uk>=10?'sett siste 7 dager. Ukemålet er nådd.':'av 10 sett siste 7 dager')]),el('i',el('i',null,uk>=10?'nok':'',{style:`width:${Math.min(100,uk*10)}%`}))],'ukem')]),el('h2','Bevegelser'),el('div',m.b.map(x=>el('span',x)),'chips'),
   el('dl',[['Nerve',m.v,'nerve'],['Utspring',m.u],['Feste',m.f]].map(([n,x,c])=>el('div',[el('dt',n),el('dd',x)],c)),'fakta'));
-  {const sm=sammen(valgt);if(sm.length)a.append(el('h2','Jobber sammen med'),el('div',sm.map(([i,n])=>el('a',[el('b',M[i].n),el('span',n+' felles øvelser')],'mrad',{href:'#m-'+url(i)}))))}
+  {const sm=sammen(valgt);if(sm.length)a.append(el('h2','Jobber sammen med'),el('div',sm.map(([i,n])=>mflis(i,n+' felles øvelser')),'mstripe'))}
   if(m.x)a.append(el('h2','Trening'),el('p',m.x));
   else{a.append(el('h2','Fem beste øvelser'),el('div',m.o.map((e,i)=>plate(oid[e[0]],i+1,e[3],e[1])),'plater'));const ks=[...new Set(m.o.map(e=>e[2]).filter(Boolean))];if(ks.length)a.append(el('h2','Studiene bak'),el('ul',ks.map(kilde)));
     a.append(el('p','Rekkefølgen er en vurdering: vekststudier teller mest, så målt muskelaktivitet, så hvordan muskelen er festet.','dim'))}}
 // muskler som oftest er med i de samme øvelsene
 function sammen(id){const n={};for(const o of O){const l=[...o.prim,...o.sek];if(l.includes(id))for(const i of l)if(i!==id)n[i]=(n[i]||0)+1}return Object.entries(n).filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]).slice(0,4)}
-const prikkf=(c,l)=>`rgb(${c.map(x=>Math.round((x+(1-x)*l)*255))})`;
-function ovelsesark(o){const a=$('ark'),[s,r]=[o.reps.split(' × ')[0],o.reps.split(' × ').slice(1).join(' × ')],mus=(l,c)=>l.map(i=>el('a',M[i].n,c,{href:'#m-'+url(i)}));
+function ovelsesark(o){const a=$('ark'),[s,r]=[o.reps.split(' × ')[0],o.reps.split(' × ').slice(1).join(' × ')],mus=(l,c,t)=>l.map(i=>mflis(i,t,c));
   const tid=/sek|hold/.test(o.reps);
   a.replaceChildren(el('h1',o.navn),variantrad(o),el('p',o.v||o.utstyr,'latin'),el('div',[[s,'sett'],[r,tid?'per sett':/steg/.test(r)?'per sett':'repetisjoner'],...(tid?[]:[['2–4 sek','på vei tilbake']])].map(([b,x])=>el('div',[el('b',b),x])),'sett'),
   el('div',[trenknapp(o),leggtil(o)]),T.utvikling(o.id)||'',T.rangKrav(o.id)||'',el('h2','Slik gjør du'),el('ol',o.steg.map(x=>el('li',el('span',x))),'steg'),el('p',[el('b','Vanlig feil: '),o.feil],'feilen'),
-  el('h2','Muskler som jobber'),el('div',[...mus(o.prim,'p'),...mus(o.sek,'')],'chips jobb',{style:`--pr:${prikkf(C.nå().pr,.12)};--se:${prikkf(C.nå().sek,.34)}`}),el('p',`${C.nå().ord[0]} er hovedmuskel, ${C.nå().ord[1]} hjelper til.`,'dim'));
+  el('h2','Muskler som jobber'),el('div',[...mus(o.prim,'p','Hovedmuskel'),...mus(o.sek,'s','Hjelper til')],'mstripe'));
   const br=[];for(const i in M)for(const e of M[i].o)if(e[0]===o.id&&e[2])br.push(e[2]);const ks=[...new Set(br)];
   a.append(el('h2','Hvorfor den er med'));if(ks.length)a.append(el('ul',ks.map(kilde)));else if(o.v)a.append(el('p','Dette er en variant av '+(o.sosken[0]===o.id?'øvelsen':oid[o.sosken[0]].navn.toLowerCase())+'. Når frivekter og maskiner er sammenlignet, vokser musklene omtrent like mye. Du blir sterkest i den varianten du trener.'),el('ul',[kilde('hau')]));else a.append(el('p','Det er ikke funnet noen god vekststudie på akkurat denne øvelsen. Den er valgt fordi bevegelsen følger oppgaven til muskelen.'))}
 const leggtil=o=>{const b=el('button',T.aktiv()?.ov.some(x=>x.id===o.id)?'Gå til økten':T.aktiv()?'Legg til i økten':'Start økt med denne','kn bred');b.onclick=()=>T.leggTil(o.id);return b};
@@ -241,7 +244,7 @@ function liste(slag,nk){const L=$('liste');let gr='Alle',ty=null;
   const øv=slag==='ovelser',inn=el('input',null,null,{type:'search',placeholder:øv?'Søk øvelse, utstyr eller muskel':'Søk etter muskel, latin eller nerve','aria-label':'Søk'}),ut=el('div',null,øv?'fliser':'');
   const vis=()=>{const q=norm(inn.value.trim());ut.replaceChildren();let n=0;
     if(øv){const l=fliser(q,gr,ty);n=l.length;ut.append(...l)}
-    else{const rm=T.rangmerker();for(const g of GRUPPER){if(gr!=='Alle'&&g!==gr)continue;const l=Object.entries(M).filter(([,m])=>m.g===g&&(!q||norm(m.n+' '+m.l+' '+m.v).includes(q)));if(!l.length)continue;n++;ut.append(el('h2',g,'gruppe'),...l.map(([i,m])=>el('a',[el('span',[el('b',m.n),el('small',m.l)],'mn'),rm(i)||''],'mrad musk',{href:'#m-'+url(i)})))}}
+    else{const rm=T.rangmerker();for(const g of GRUPPER){if(gr!=='Alle'&&g!==gr)continue;const l=Object.entries(M).filter(([,m])=>m.g===g&&(!q||norm(m.n+' '+m.l+' '+m.v).includes(q)));if(!l.length)continue;n++;ut.append(el('h2',g,'gruppe'),el('div',l.map(([i,m])=>mflis(i,m.l,'',rm(i))),'mfliser'))}}
     if(!n)ut.append(el('p','Ingen treff. Prøv et kortere ord.'));F.titler()};
   inn.oninput=vis;L.replaceChildren(el('h1',øv?'Øvelser':'Muskler'),inn,knapprad(øv?GR():['Alle',...GRUPPER],()=>gr,g=>{gr=g;vis()},'Kroppsdel'),øv?knapprad(UTSTYR.map(u=>u[0]),()=>ty,g=>{ty=ty===g?null:g;vis()},'Utstyr'):'',ut);vis()}
 /* studiene som firkanter, og én side for hver */
@@ -251,7 +254,7 @@ function muskelarkNy(m,a){const uk=T.settUka(valgt),fremst=m.o[0]?oid[m.o[0][0]]
     ...(m.x?[]:[T.rangFor(valgt)||'',el('div',[el('div',[el('b',uk.toLocaleString('nb-NO')),el('span',uk>=10?'sett siste 7 dager. Ukemålet er nådd.':'av 10 sett siste 7 dager')]),el('i',el('i',null,uk>=10?'nok':'',{style:`width:${Math.min(100,uk*10)}%`}))],'ukem')]));
   if(m.x)a.append(el('h2','Trening'),el('p',m.x));
   else{a.append(el('h2','Fem beste øvelser'),el('div',m.o.map((e,i)=>plate(oid[e[0]],i+1,e[3],e[1])),'plater'));const ks=[...new Set(m.o.map(e=>e[2]).filter(Boolean))];if(ks.length)a.append(el('h2','Studiene bak'),el('ul',ks.map(kilde)));a.append(el('p','Rekkefølgen er en vurdering: vekststudier teller mest, så målt muskelaktivitet, så hvordan muskelen er festet.','dim'))}
-  const sm=sammen(valgt);if(sm.length)a.append(el('h2','Jobber sammen med'),el('div',sm.map(([i,n])=>el('a',[el('b',M[i].n),el('span',n+' felles øvelser')],'mrad',{href:'#m-'+url(i)}))))}
+  const sm=sammen(valgt);if(sm.length)a.append(el('h2','Jobber sammen med'),el('div',sm.map(([i,n])=>mflis(i,n+' felles øvelser')),'mstripe'))}
 function omModellen(){const l=(t,u)=>el('a',t,null,{href:u,target:'_blank',rel:'noopener'});return el('p',['Musklene og beina bygger på ',l('Z-Anatomy','https://www.z-anatomy.com/'),' (The open source atlas of anatomy, CC BY-SA 4.0) og BodyParts3D (The Database Center for Life Science, CC BY-SA 2.1 Japan), hentet fra prosjektet ',l('3d-anatomy','https://github.com/nqwrc/3d-anatomy'),' (CC BY-NC-SA 4.0). Modellen er forenklet, fargelagt, gjort bevegelig og har fått et glatt hode uten ansikt. Formen på hodet og ørene bygger på MakeHuman (CC0). Den endrede modellen deles med samme lisenser, og ikke til kommersiell bruk. 3D-visningen bruker three.js (MIT).'])}
 function forskning(L){const b=(h,...p)=>[el('h2',h),...p.map(x=>typeof x==='string'?el('p',x):x)];
   L.replaceChildren(el('h1','Forskning'),el('p','Slik er øvelsene valgt, og hvor sikkert det er.'),
@@ -331,5 +334,5 @@ try{
   await new Promise(r=>setTimeout(r));bygg3d();styring();rute();k.hopp();Object.assign(kam,{az:mål.az,el:mål.el,d:mål.d});kam.t.copy(mål.t);if(!rolig){if(C.ny()){rom.tenn();fovB=66;kam.az=mål.az-(v==='kropp'?0:30);kam.el=3;kam.d=6.6;kam.t.set(0,1.0,0);rate=1.15}else if(v==='kropp'){kam.az=mål.az-62;kam.el=-6;kam.d=.62;kam.t.set(-.06,1.34,.08);rate=1.5;k.svf=.62}else{kam.az-=50;kam.d*=.55;rate=3}}
   // første gang bygges musklene opp på skjelettet, ovenfra og ned
   if(!rolig&&v==='kropp'&&!C.ny()){const f=k.mål.slice();for(const s of k.S)if(s.t!=='b')for(let i=0;i<2;i++)f[(k.sid[s.id]*2+i)*4+3]=0;k.sveip(f);k.svf=.62}await Promise.race([etter.varm(sc,cam).catch(e=>console.warn(e)),new Promise(r=>setTimeout(r,4000))]);sist=performance.now();requestAnimationFrame(tegn);await new Promise(r=>{requestAnimationFrame(()=>requestAnimationFrame(r));setTimeout(r,1200)});
-  $('last').classList.add('ferdig');(window.requestIdleCallback||setTimeout)(()=>k.grov('lod.bin').then(()=>k.grov('lod2.bin',1)).then(()=>skitten=true).catch(e=>console.warn(e)),{timeout:2500});setTimeout(bilderKlare,3500);setTimeout(()=>$('last').hidden=true,600);window.__k={k,kam,mål,ren,demo,vinkel:(id,s)=>{valgt=id;k.hvile();farger();return finnVinkel(id,s).slice(1)}};
+  $('last').classList.add('ferdig');(window.requestIdleCallback||setTimeout)(()=>k.grov('lod.bin').then(()=>k.grov('lod2.bin',1)).then(()=>skitten=true).catch(e=>console.warn(e)),{timeout:2500});setTimeout(bilderKlare,3500);setTimeout(()=>$('last').hidden=true,600);window.__k={k,kam,get U(){return U},mål,ren,demo,vinkel:(id,s)=>{valgt=id;k.hvile();farger();return finnVinkel(id,s).slice(1)}};
 }catch(f){console.error(f);$('ltekst').textContent='3D-modellen lot seg ikke vise på denne enheten. Du kan fortsatt lese om musklene og øvelsene.';const b=el('button','Fortsett uten 3D','kn');b.onclick=()=>{$('last').hidden=true;location.hash='muskler'};$('last').append(b)}
