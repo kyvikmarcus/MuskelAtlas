@@ -219,7 +219,7 @@ function muskelark(m){const a=$('ark');if(C.ny())return muskelarkNy(m,a);const u
 function sammen(id){const n={};for(const o of O){const l=[...o.prim,...o.sek];if(l.includes(id))for(const i of l)if(i!==id)n[i]=(n[i]||0)+1}return Object.entries(n).filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]).slice(0,4)}
 function ovelsesark(o){const a=$('ark'),[s,r]=[o.reps.split(' × ')[0],o.reps.split(' × ').slice(1).join(' × ')],mus=(l,c,t)=>l.map(i=>mflis(i,t,c));
   const tid=/sek|hold/.test(o.reps);
-  a.replaceChildren(el('h1',o.navn),variantrad(o),el('p',o.v||o.utstyr,'latin'),el('div',[[s,'sett'],[r,tid?'per sett':/steg/.test(r)?'per sett':'repetisjoner'],...(tid?[]:[['2–4 sek','på vei tilbake']])].map(([b,x])=>el('div',[el('b',b),x])),'sett'),
+  a.replaceChildren(el('h1',o.navn),variantrad(o),el('p',o.v||o.utstyr,'latin'),el('div',[[s,'sett'],(/ per /.test(r)&&!tid&&!/steg/.test(r)?[r.replace(/ per .*/,''),'reps'+r.match(/ per .*/)[0]]:[r,tid||/steg/.test(r)?'per sett':'repetisjoner']),...(tid?[]:[['2–4 sek','på vei tilbake']])].map(([b,x])=>el('div',[el('b',b),x])),'sett'),
   el('div',[trenknapp(o),leggtil(o)]),T.utvikling(o.id)||'',T.rangKrav(o.id)||'',el('h2','Slik gjør du'),el('ol',o.steg.map(x=>el('li',el('span',x))),'steg'),el('p',[el('b','Vanlig feil: '),o.feil],'feilen'),
   el('h2','Muskler som jobber'),el('div',[...mus(o.prim,'p','Hovedmuskel'),...mus(o.sek,'s','Hjelper til')],'mstripe'));
   const br=[];for(const i in M)for(const e of M[i].o)if(e[0]===o.id&&e[2])br.push(e[2]);const ks=[...new Set(br)];
